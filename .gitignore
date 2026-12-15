@@ -1,0 +1,9 @@
+# Dados pesados e saidas geradas (nao versionados)
+data/
+runs/
+vendor/
+venv/
+*.pt
+*.tif
+__pycache__/
+*.pyc

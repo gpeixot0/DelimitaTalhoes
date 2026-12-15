@@ -1,0 +1,26 @@
+{
+ "arquitetura": "yolo11x-seg.yaml",
+ "dataset": "data\\interim\\finetune\\jap_t512\\dataset.yaml",
+ "imgsz": 512,
+ "mascara_mAP50": 0.9498739993706303,
+ "mascara_mAP50_95": 0.7836102372794104,
+ "mascara_precisao": 0.9841508963003999,
+ "mascara_revocacao": 0.8728323699421965,
+ "caixa_mAP50": 0.9498739993706303,
+ "pesos": "runs\\treino_zero\\jap_t512_zero_x\\weights\\best.pt",
+ "args": {
+  "dados": "data\\interim\\finetune\\jap_t512\\dataset.yaml",
+  "modelo": "x",
+  "imgsz": null,
+  "epocas": 300,
+  "paciencia": 60,
+  "batch": 8,
+  "nbs": 64,
+  "lr0": 0.01,
+  "cache": "disk",
+  "workers": 0,
+  "device": "0",
+  "nome": null,
+  "continuar": "runs\\treino_zero\\jap_t512_zero_x\\weights\\last.pt"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "pesos_iniciais": "hf:MykolaL/DelineateAnything/DelineateAnythingv2.pt",
+ "dataset": "data\\interim\\finetune\\jap_t512\\dataset.yaml",
+ "args": {
+  "dados": "data\\interim\\finetune\\jap_t512\\dataset.yaml",
+  "pesos": "large_v2",
+  "imgsz": null,
+  "epocas": 100,
+  "paciencia": 30,
+  "batch": 8,
+  "nbs": 8,
+  "lr0": 0.0001,
+  "lrf": 0.1,
+  "congelar": 10,
+  "workers": 0,
+  "cache": "disk",
+  "device": "0",
+  "nome": "jap_t512_completo",
+  "sem_base": false
+ },
+ "base_imgsz": {
+  "imgsz": 512,
+  "mascara_mAP50": 0.8844507208570657,
+  "mascara_mAP50_95": 0.7249358389456084,
+  "mascara_precisao": 0.832950514606403,
+  "mascara_revocacao": 0.8358533766557589,
+  "caixa_mAP50": 0.8871388895594076
+ },
+ "ajustado": {
+  "imgsz": 512,
+  "mascara_mAP50": 0.9758976966082998,
+  "mascara_mAP50_95": 0.8561269577293478,
+  "mascara_precisao": 0.9700631504730648,
+  "mascara_revocacao": 0.9365222539564226,
+  "caixa_mAP50": 0.9749943510856843
+ },
+ "pesos_ajustados": "runs\\finetune\\jap_t512_completo\\weights\\best.pt"
+}

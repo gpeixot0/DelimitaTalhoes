@@ -1,0 +1,34 @@
+# Conjunto de treino do fine-tuning do Delineate Anything.
+#
+#   run-ft.bat src\finetune\preparar_dataset.py configs\finetune\dataset_jap_t512.yaml
+#
+# Cada item de "areas" e uma ortofoto com o gabarito dos talhoes dela. Para crescer o
+# conjunto, basta acrescentar itens. Caminhos relativos partem da raiz do projeto.
+#
+# O gabarito precisa estar COMPLETO dentro da area rotulada: tudo o que for imagem valida
+# e nao estiver coberto por poligono vira exemplo de "nao e talhao" (carreador, mata,
+# estrada). Se o gabarito cobre so uma parte da ortofoto, informe essa parte em
+# "area_rotulada"; sem ela, vale a area valida inteira da imagem (canal alpha).
+
+saida: data/interim/finetune/jap_t512
+
+gsd: 0.25            # m/px. A imagem e reamostrada se vier em outra resolucao.
+tile: 512            # px. Caminho B: 512 px a 0,25 m = 128 m, o mesmo recorte que o
+                     # pipeline do Delineate Anything usa a 0,25 m (roda direto nele).
+sobreposicao: 0.5    # fracao de sobreposicao entre recortes vizinhos.
+min_valido: 0.3      # descarta recorte com menos de 30% de imagem valida.
+min_area_m2: 100     # pedaco de talhao cortado na borda do recorte abaixo disso e ignorado.
+
+# Validacao espacial: uma faixa da imagem fica inteira fora do treino. Recortes que
+# cruzam a fronteira da faixa sao descartados, para nenhum pixel da validacao aparecer
+# no treino (os recortes se sobrepoem).
+validacao:
+  eixo: x            # x = faixa vertical; y = faixa horizontal
+  lado: fim          # inicio = oeste/norte; fim = leste/sul
+  fracao: 0.3        # largura da faixa, como fracao da extensao da imagem
+
+areas:
+  - nome: jap
+    imagem: data/images/treino/ortofoto_treino_0p25m.tif
+    rotulos: gabarito/treino/Jap.simp.gpkg
+    area_rotulada: null

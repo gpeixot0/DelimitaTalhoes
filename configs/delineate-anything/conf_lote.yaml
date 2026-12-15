@@ -1,0 +1,116 @@
+# Configuracao do lote de 9 fazendas a 1 m/px. Identica a conf_jap.yaml.
+#
+# Existe so para dar um nome proprio ao lote. Eu havia mexido em region_size e em
+# num_workers aqui achando que a queda do processo era falta de memoria; nao era. A 1 m
+# a maior imagem do lote (Lourdes) tem 2,8 Mpx, ou 67 MB no buffer de 24 B/px que o
+# planejador usa -- nunca chega perto do limite. Ver o comentario em execution_planner.
+
+model: ["large_v2"]   # 0,559 de mAP@0.5 contra 0,275 do "large" original
+method: main
+
+execution_args:
+  src_folder: ""
+  temp_folder: ""
+  output_path: ""
+  keep_temp: false
+  mask_filepath: null
+
+# null = automatico (1 para <5 m, 2 para >=5 m). A 1 m/px da fator 1, correto.
+super_resolution: null
+
+treat_as_vrt: false
+
+# Sem mapa de uso e cobertura do solo (LCLU) para esta area. As chaves ficam como no
+# sample; o delineate.py avisa que a mascara nao existe e segue sem ela.
+mask_info:
+  range: 40
+  filter_classes: [1, 10, 11, 12, 23]
+  clip_classes: [0, 13, 14]
+
+background_info:
+  background_classes_from_mask: []
+  additional_source: null
+
+data_loader:
+  skip: False
+  # ATENCAO a ordem. O GeoTIFF esta em RGB (banda 1=R, 2=G, 3=B) e o pipeline nao faz
+  # cvtColor em lugar nenhum -- o array vai direto para o ultralytics, que espera BGR
+  # (convencao do OpenCV). Por isso [3,2,1], exatamente como o comentario do sample diz.
+  bands: [3, 2, 1]
+  # A banda 4 e o alpha, mas o loader compara escalar quando nodata_band nao e null e a
+  # chave abaixo e lista. Deixando nodata_band null, ele marca como nodata o pixel em que
+  # TODAS as bandas batem com o valor -- ou seja, preto puro, que e o que o gdal.Warp
+  # deixou fora da area do voo. Da no mesmo e evita o descasamento de tipo.
+  nodata_band: null
+  nodata_value: [0, 0, 0]
+  min: null
+  max: null
+
+# region_width/height = -1 deixa o planejador decidir. Ele compara o tamanho da imagem
+# com available_ram//24; se couber, usa UMA regiao cobrindo a imagem inteira, arredondada
+# para multiplo de 512. Foi o que aconteceu com a BoaVista (1091x928 -> 1536x1024): o
+# caminho saudavel, nao sinal de aperto. Fixar em 1024 partiria a imagem em varias
+# regioes e criaria costuras a toa.
+execution_planner:
+  region_width: -1
+  region_height: -1
+  pixel_offset: [0, 0]
+
+# ATENCAO: num_workers aqui nao e um numero de processos, e uma GRADE [nx, ny]. Com -1 o
+# codigo calcula a grade a partir dos nucleos e do aspecto da regiao. Passar um inteiro
+# quebra em PostprocHandler.py:25 com "'int' object is not subscriptable".
+postprocess_limits:
+  num_workers: -1
+  queue_tiles_capacity: 4
+  max_tiles_inflight: 8
+
+passes:
+  - batch_size: -1
+    tile_size: null
+    tile_step: 0.5
+    model_args:
+      - name: large_v2
+        minimal_confidence: 0.15
+        use_half: true   # sobrescrito para false em CPU pelo proprio codigo
+
+    delineation_config:
+      pixel_area_threshold: 512
+      remaining_area_threshold: 0.8
+      compose_merge_iou: 0.8
+
+      merge_iou: 0.8
+      merge_relative_area_threshold: 0.5
+      merge_asymetric_pixel_area_threshold: 32
+      merge_asymetric_relative_area_threshold: 0.7
+
+      merging_edge_width: 4
+      merge_edge_iou: 0.6
+      merge_edge_pixels: 192
+
+polygonization_args:
+  layer_name: fields
+  override_if_exists: true
+
+filtering_args:
+  # DESLIGADO de proposito. O coeficiente e area_coeff = largura_m * altura_m / 100,
+  # normalizado para o pixel de 10 m do Sentinel-2. Com imagem de 1 m ele vale 0,01, e
+  # os 2500 m2 do sample virariam 25 m2 -- filtro nenhum, e a saida encheria de cacos.
+  # Com False os valores abaixo valem em metros quadrados, literalmente.
+  automatic_area_scale: False
+
+  minimum_area_m2: 1000       # 0,1 ha, igual ao --min-area do nosso pipeline
+  minimum_part_area_m2: 0
+  minimum_hole_area_m2: 2000  # 0,2 ha, igual ao nosso --max-buraco
+
+  minimum_background_field_area_m2: 50000
+  minimum_background_field_hole_area_m2: 25000
+
+  middleground_offset: null
+  minimum_middleground_field_area_m2: 10000
+  minimum_middleground_field_hole_area_m2: 5000
+
+simplification_args:
+  simplify: True
+  epsilon_scale: 2
+  num_workers: -1
+  raster_resolution: -1

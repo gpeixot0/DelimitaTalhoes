@@ -1,0 +1,4 @@
+modelo,talhoes,iou_medio,iou_mediana,iou_acima_0_9,cobertura_media,pedacos_medio,vazamento_medio
+puro,5,0.284,0.298,0,0.881,0.6,0.0
+ajustado,5,0.763,0.992,3,0.998,0.8,0.149
+zero,5,0.76,0.995,3,0.859,2.6,0.128

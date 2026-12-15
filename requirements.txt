@@ -1,0 +1,11 @@
+# Treino, inferencia e avaliacao (run-ft.bat)
+torch==2.6.0          # com CUDA 12.4: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+torchvision==0.21.0
+ultralytics==8.3.148
+rasterio
+geopandas
+shapely
+numpy
+matplotlib
+pyyaml
+huggingface_hub

@@ -1,0 +1,37 @@
+# Area de teste a 0,25 m no pipeline oficial do Delineate Anything, modelo: pesos publicos do Delineate Anything.
+# Os tres batch_SantaEmilia025_*.yaml so diferem nos pesos, para comparar os modelos
+# com a mesma resolucao e a mesma costura entre recortes. Rodar da raiz do projeto:
+#
+#   run-delany.bat vendor\Delineate-Anything\delineate.py -b configs\delineate-anything\batch_SantaEmilia025_original.yaml
+base_config: configs/delineate-anything/conf_lote.yaml
+data_root: data/images
+output_root: data/interim/teste_santaemilia/pipeline_da025_original
+temp_root: data/temp
+keep_temp: false
+mask_root: data/masks
+include:
+  - SantaEmilia025
+exclude: null
+override:
+  - entry: SantaEmilia025
+    config_override:
+        model: ["large_v2"]
+        passes:
+          - batch_size: -1
+            tile_size: null
+            tile_step: 0.5
+            model_args:
+              - name: large_v2
+                minimal_confidence: 0.15
+                use_half: true
+            delineation_config:
+              pixel_area_threshold: 512
+              remaining_area_threshold: 0.8
+              compose_merge_iou: 0.8
+              merge_iou: 0.8
+              merge_relative_area_threshold: 0.5
+              merge_asymetric_pixel_area_threshold: 32
+              merge_asymetric_relative_area_threshold: 0.7
+              merging_edge_width: 4
+              merge_edge_iou: 0.6
+              merge_edge_pixels: 192
